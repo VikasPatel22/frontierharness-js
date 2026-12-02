@@ -1,0 +1,61 @@
+{
+  "name": "frontierharness",
+  "version": "0.1.2",
+  "description": "High-speed, zero-dependency core tool execution and safety engine for frontier AI agents.",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "bin": {
+    "frontierharness": "./dist/cjs/cli.js",
+    "agentharness": "./dist/cjs/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "frontierharness",
+    "agent-harness",
+    "tool-execution",
+    "safe-filesystem",
+    "surgical-diff",
+    "context-protection",
+    "checkpoint",
+    "ai-agents",
+    "docker-sandbox",
+    "llm-safety",
+    "zero-dependency",
+    "typescript"
+  ],
+  "author": "Vikas Patel <VikasPatel22@users.noreply.github.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VikasPatel22/frontierharness-js.git"
+  },
+  "homepage": "https://github.com/VikasPatel22/frontierharness-js#readme",
+  "bugs": {
+    "url": "https://github.com/VikasPatel22/frontierharness-js/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -24,8 +24,8 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs",
-    "prepublishOnly": "npm test"
+    "prepare": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs"
   },
   "keywords": [
     "frontierharness",

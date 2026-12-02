@@ -1,6 +1,6 @@
 # frontierharness
 
-[![npm version](https://img.shields.io/npm/v/frontierharness.svg)](https://www.npmjs.com/package/frontierharness)
+[![Version](https://img.shields.io/badge/version-v0.1.2-3178C6.svg)](https://github.com/VikasPatel22/frontierharness-js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
@@ -13,7 +13,12 @@ High-speed, zero-dependency core tool execution, path-boundary safety, time-trav
 ## Installation
 
 ```bash
-npm install frontierharness
+# Install directly from GitHub (auto-compiles ESM + CJS)
+npm install github:VikasPatel22/frontierharness-js
+
+# Or clone to inspect, customize, and run tests
+git clone https://github.com/VikasPatel22/frontierharness-js.git
+cd frontierharness-js && npm install && npm test
 ```
 
 ---

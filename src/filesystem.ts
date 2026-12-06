@@ -59,6 +59,15 @@ export class SafeFilesystem {
     throw new PathTraversalError(targetPath, this.workspaceRoots.join(", "));
   }
 
+  /** Resolve a directory path inside workspace bounds and ensure it exists. */
+  resolveAndValidateDir(targetPath: string): string {
+    const resolved = this.resolveAndValidate(targetPath);
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+      throw new FileOperationError(`Directory not found inside workspace: '${resolved}'`);
+    }
+    return resolved;
+  }
+
   /** Read a line- and byte-bounded slice of a file (1-indexed inclusive line numbers). */
   readFile(targetPath: string, options: ReadFileOptions = {}): FileSpan {
     const resolved = this.resolveAndValidate(targetPath);

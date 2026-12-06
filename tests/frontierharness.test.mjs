@@ -229,3 +229,29 @@ test("CLI benchmark and prompt subcommands execute cleanly", () => {
   });
   assert.ok(promptOut.includes("Adversarial Quality Gate"));
 });
+
+test("ToolEngine validates workspace subdirectory cwd and summarizes non-zero command errors", () => {
+  withTempDir((dir) => {
+    const subDir = path.join(dir, "services");
+    fs.mkdirSync(subDir, { recursive: true });
+    const engine = new esm.ToolEngine({ workspaceRoots: [dir] });
+
+    const ok = engine.execute("run_command", {
+      command: `node -e "console.log(require('path').basename(process.cwd()))"`,
+      cwd: "services",
+    });
+    assert.equal(ok.success, true);
+    assert.ok(ok.output.includes("services"));
+
+    const esc = engine.execute("run_command", { command: "echo nope", cwd: ".." });
+    assert.equal(esc.success, false);
+    assert.ok((esc.error ?? "").includes("Security violation"));
+
+    const fail = engine.execute("run_command", {
+      command: `node -e "console.error('AssertionError: status 0 != 200'); process.exit(1)"`,
+    });
+    assert.equal(fail.success, false);
+    assert.ok((fail.error ?? "").includes("Exit code 1"));
+    assert.ok((fail.error ?? "").includes("AssertionError: status 0 != 200"));
+  });
+});

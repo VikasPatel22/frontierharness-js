@@ -6,6 +6,21 @@ import path from "node:path";
 import { formatObservation } from "./context.js";
 import { TaskHandle, ToolResult } from "./types.js";
 
+function summarizeCommandFailure(exitCode: number, rawOutput: string): string {
+  const lines = rawOutput
+    .split(/\r?\n/)
+    .map((ln) => ln.trim())
+    .filter((ln) => ln.length > 0 && ln !== "[STDERR]");
+  if (lines.length === 0) {
+    return `Exit code ${exitCode}`;
+  }
+  const highlights = lines.filter((ln) =>
+    /Error|Exception|FAILED|FAIL:|AssertionError|not ok/i.test(ln),
+  );
+  const tail = (highlights.length > 0 ? highlights : lines).slice(-2).join(" | ").slice(0, 160);
+  return `Exit code ${exitCode}: ${tail}`;
+}
+
 export interface DockerSandboxOptions {
   image?: string;
   workspaceDir?: string;
@@ -180,7 +195,7 @@ export class SubprocessManager {
       toolName: "run_command",
       success,
       output: formatted,
-      error: success ? null : proc.error?.message ?? `Exit code ${proc.status ?? 1}`,
+      error: success ? null : (proc.error?.message ?? summarizeCommandFailure(proc.status ?? 1, combined)),
       durationMs,
       metadata: { command, exit_code: proc.status, cwd: effectiveCwd, sandbox: "native" },
     };

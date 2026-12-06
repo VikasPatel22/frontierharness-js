@@ -78,7 +78,11 @@ export class ToolEngine implements RegisterableToolEngine {
     this.registerTool("write_file", (a) => this.toolWriteFile(a), "Create or overwrite a file with atomic commit.");
     this.registerTool("list_dir", (a) => this.toolListDir(a), "List entries in a validated workspace directory.");
     this.registerTool("run_command", (a) => this.toolRunCommand(a), "Execute shell command with timeout and context truncation.");
-    this.registerTool("start_background", (a) => this.proc.startBackground(String(a.command ?? ""), { cwd: a.cwd as string | undefined }), "Start non-blocking background command task.");
+    this.registerTool("start_background", (a) => {
+      const rawCwd = a.cwd ? String(a.cwd) : undefined;
+      const validatedCwd = rawCwd ? this.fs.resolveAndValidateDir(rawCwd) : undefined;
+      return this.proc.startBackground(String(a.command ?? ""), { cwd: validatedCwd });
+    }, "Start non-blocking background command task.");
     this.registerTool("get_task_status", (a) => this.proc.getTaskStatus(String(a.task_id ?? a.taskId ?? "")), "Get status and exit code of a background task.");
     this.registerTool("kill_task", (a) => this.proc.killTask(String(a.task_id ?? a.taskId ?? "")), "Terminate a running background task.");
     this.registerTool("list_tasks", () => this.proc.listTasks(), "List all active and completed background tasks.");
@@ -251,7 +255,8 @@ export class ToolEngine implements RegisterableToolEngine {
 
   private toolRunCommand(args: Record<string, unknown>): ToolResult {
     const command = String(args.command ?? "");
-    const cwd = args.cwd as string | undefined;
+    const rawCwd = args.cwd ? String(args.cwd) : undefined;
+    const cwd = rawCwd ? this.fs.resolveAndValidateDir(rawCwd) : undefined;
 
     if (this.approvalGate) {
       const approved = this.approvalGate.requestCommand(command, cwd);

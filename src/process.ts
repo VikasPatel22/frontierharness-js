@@ -6,6 +6,30 @@ import path from "node:path";
 import { formatObservation } from "./context.js";
 import { TaskHandle, ToolResult } from "./types.js";
 
+function killProcessTree(pid: number | undefined): void {
+  if (!pid || pid <= 0) return;
+  if (process.platform === "win32") {
+    try {
+      spawnSync("taskkill", ["/F", "/T", "/PID", String(pid)], { stdio: "ignore", timeout: 3000 });
+      return;
+    } catch {
+      // fall through
+    }
+  } else {
+    try {
+      process.kill(-pid, "SIGKILL");
+      return;
+    } catch {
+      // fall through
+    }
+  }
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {
+    // ignore if already exited
+  }
+}
+
 function summarizeCommandFailure(exitCode: number, rawOutput: string): string {
   const lines = rawOutput
     .split(/\r?\n/)
@@ -211,6 +235,7 @@ export class SubprocessManager {
     const child = spawn(command, {
       cwd: effectiveCwd,
       shell: true,
+      detached: process.platform !== "win32",
       env: mergedEnv,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -253,8 +278,9 @@ export class SubprocessManager {
     handle.status = "killed";
     handle.exitCode = -9;
     handle.durationMs = (Date.now() / 1000 - handle.startedAt) * 1000;
+    killProcessTree(proc.pid);
     try {
-      proc.kill("SIGTERM");
+      proc.kill("SIGKILL");
     } catch {
       // ignore if already exited
     }
